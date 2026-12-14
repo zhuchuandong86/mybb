@@ -4,7 +4,7 @@ import os
 import re
 import sys
 import threading
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
@@ -32,7 +32,7 @@ except ImportError:
 
 
 # =====================================================================
-# 数据源配置（对齐南非电信核心业务：OR 语法防漏抓 + -site 减少跨源重复）
+# 数据源配置
 # =====================================================================
 SOURCES = [
     {
@@ -73,24 +73,25 @@ SOURCES = [
     {
         "name": "Telkom / Cell C / Rain",
         "rss": None,
-        "google_query": '(Telkom OR Openserve OR "Cell C" OR "Rain 5G" OR Vumatel) "South Africa" (telecom OR fibre OR 5G OR network OR results) -site:mybroadband.co.za -site:techcentral.co.za',
+        "google_query": '(Telkom OR Openserve OR "Cell C" OR "Rain 5G" OR Vumatel) (telecom OR fibre OR 5G OR network OR results) -site:mybroadband.co.za -site:techcentral.co.za',
     },
     {
         "name": "ICASA / 监管政策",
         "rss": None,
-        "google_query": '(ICASA OR DCDT OR "Competition Commission") (telecom OR spectrum OR Starlink OR license OR regulation OR Maziv) "South Africa"',
+        "google_query": '(ICASA OR DCDT OR "Competition Commission") (telecom OR spectrum OR Starlink OR Vodacom OR MTN OR Maziv OR fibre OR license)',
     },
 ]
 
-PRIORITY_SOURCES = {
+PRIORITY_SOURCES = [
+    "ICASA / 监管政策",
     "Vodacom News",
     "MTN Group News",
     "Telkom / Cell C / Rain",
-    "ICASA / 监管政策",
-}
+]
+PRIORITY_SOURCES_SET = set(PRIORITY_SOURCES)
 
 # =====================================================================
-# 电信相关性打分词库（抓全文前先淘汰无关噪音）
+# 电信相关性打分词库
 # =====================================================================
 HIGH_VALUE_KW = [
     r"\bvodacom\b", r"\bmtn\b", r"\btelkom\b", r"\bopenserve\b", r"\bcell c\b",
@@ -160,6 +161,13 @@ def make_requests_session():
     return session
 
 
+def make_rss_session():
+    """RSS 抓取也优先使用 curl_cffi，绕过 MyBroadband / IT News Africa 的 Cloudflare 403"""
+    if HAS_CURL_CFFI:
+        return cffi_requests.Session(impersonate="chrome")
+    return make_requests_session()
+
+
 def clean_html_text(raw_html):
     if not raw_html:
         return ""
@@ -167,7 +175,6 @@ def clean_html_text(raw_html):
     for tag in soup(["script", "style", "iframe", "noscript"]):
         tag.decompose()
     text = " ".join(soup.get_text(" ", strip=True).split())
-    # 清理 WordPress RSS 常见尾部广告语
     text = re.sub(r"The post .*? appeared first on .*?\.?$", "", text, flags=re.IGNORECASE).strip()
     return text
 
@@ -215,7 +222,7 @@ def is_duplicate_title(norm_title, seen_titles, threshold=0.86):
 
 def calc_relevance_score(article):
     text = f"{article.get('title', '')} {article.get('description', '')}".lower()
-    score = 3 if article.get("source") in PRIORITY_SOURCES else 0
+    score = 3 if article.get("source") in PRIORITY_SOURCES_SET else 0
     score += sum(3 for kw in HIGH_VALUE_KW if re.search(kw, text))
     score += sum(1 for kw in MEDIUM_KW if re.search(kw, text))
     score -= sum(2 for kw in NEGATIVE_KW if re.search(kw, text))
@@ -239,11 +246,47 @@ def parse_pub_date(pub_str):
             dt = dt.astimezone()
         return dt
     except Exception:
+        pass
+    try:
+        dt = datetime.fromisoformat(pub_str.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.astimezone()
+        return dt
+    except Exception:
         return None
 
 
+def select_balanced_candidates(articles, limit):
+    """抓全文/解码前按源均衡轮询挑选，避免单一媒体占满名额"""
+    by_source = defaultdict(list)
+    for a in articles:
+        by_source[a.get("source", "Other")].append(a)
+
+    for src in by_source:
+        by_source[src].sort(
+            key=lambda x: (
+                x.get("relevance_score", 0),
+                bool(x.get("full_content")),
+                x.get("pub_date", ""),
+            ),
+            reverse=True,
+        )
+
+    ordered = [s for s in PRIORITY_SOURCES if s in by_source]
+    ordered += [s for s in by_source if s not in ordered]
+
+    picked = []
+    while len(picked) < limit and any(by_source[s] for s in ordered):
+        for src in ordered:
+            if by_source[src]:
+                picked.append(by_source[src].pop(0))
+                if len(picked) >= limit:
+                    break
+    return picked
+
+
 # =====================================================================
-# 历史归档管理（跨天去重 + 周/月报本地聚合）
+# 历史归档管理（跨天去重 + 周/月报本地聚合 + 防脏数据污染）
 # =====================================================================
 def get_history_files_in_window(days, include_today=False, today_str=None):
     if today_str is None:
@@ -273,7 +316,6 @@ def get_history_files_in_window(days, include_today=False, today_str=None):
 
 
 def load_history_seen(days, today_str):
-    """读取最近 N 天（不含今天）的历史 URL 和标题，避免重复抓取与炒冷饭"""
     seen_urls, seen_titles = set(), set()
     files = get_history_files_in_window(days=days, include_today=False, today_str=today_str)
     for path in files:
@@ -285,7 +327,7 @@ def load_history_seen(days, today_str):
             for a in items:
                 u = normalize_url(a.get("link", ""))
                 t = normalize_title(a.get("title", ""))
-                if u:
+                if u and "news.google.com" not in u:
                     seen_urls.add(u)
                 if t:
                     seen_titles.add(t)
@@ -295,7 +337,13 @@ def load_history_seen(days, today_str):
 
 
 def save_today_history(articles, today_str):
-    """将今日抓取结果合并写入 data/history/YYYY-MM-DD.json"""
+    """仅保存有效记录，自动清理同日遗留的未解码 Google 脏链接"""
+    valid_new = [a for a in articles if "news.google.com" not in a.get("link", "")]
+    full_ok = sum(1 for a in valid_new if a.get("full_content"))
+    if not valid_new or full_ok == 0:
+        print("⚠️ 本次未抓到有效正文，跳过写入 history 以防污染历史归档。")
+        return articles
+
     path = os.path.join(config.HISTORY_DIR, f"{today_str}.json")
     existing = []
     if os.path.exists(path):
@@ -303,14 +351,17 @@ def save_today_history(articles, today_str):
             with open(path, "r", encoding="utf-8") as f:
                 loaded = json.load(f)
                 if isinstance(loaded, list):
-                    existing = loaded
+                    # 自动剔除旧的坏 Google 链接
+                    existing = [
+                        x for x in loaded
+                        if "news.google.com" not in x.get("link", "")
+                    ]
         except Exception:
             existing = []
 
     merged = []
     seen_urls = set()
-    # 新抓的优先覆盖旧记录（通常含更新的全文）
-    for a in articles + existing:
+    for a in valid_new + existing:
         nu = normalize_url(a.get("link", ""))
         if nu and nu in seen_urls:
             continue
@@ -320,17 +371,15 @@ def save_today_history(articles, today_str):
 
     with open(path, "w", encoding="utf-8") as f:
         json.dump(merged, f, ensure_ascii=False, indent=2)
-    print(f"💾 已归档今日数据至 {os.path.relpath(path, config.BASE_DIR)}（共 {len(merged)} 条）")
+    print(f"💾 已归档今日有效数据至 {os.path.relpath(path, config.BASE_DIR)}（共 {len(merged)} 条，含全文 {full_ok} 篇）")
     return merged
 
 
 def load_history_articles(days, today_str):
-    """周报/月报模式直接聚合本地历史存档"""
     files = get_history_files_in_window(days=days, include_today=True, today_str=today_str)
     all_items = []
     seen_urls, seen_titles = set(), set()
 
-    # 从新到旧读取，保留最新版本
     for path in reversed(files):
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -354,8 +403,8 @@ def load_history_articles(days, today_str):
 
     all_items.sort(
         key=lambda x: (
-            x.get("relevance_score", 0),
             bool(x.get("full_content")),
+            x.get("relevance_score", 0),
             x.get("pub_date", ""),
         ),
         reverse=True,
@@ -364,7 +413,7 @@ def load_history_articles(days, today_str):
 
 
 # =====================================================================
-# RSS 抓取（Direct RSS 优先榨干 <content:encoded> + Google RSS 精确编码）
+# RSS 抓取（Direct RSS 支持 curl_cffi + Atom；Google RSS 增加本地时间截断）
 # =====================================================================
 def scrape_direct_rss(session, source_name, rss_url, lookback_hours=36):
     articles = []
@@ -374,7 +423,7 @@ def scrape_direct_rss(session, source_name, rss_url, lookback_hours=36):
     try:
         resp = session.get(
             rss_url,
-            headers={"Accept": "application/rss+xml, application/xml, text/xml, */*"},
+            headers={"Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},
             timeout=15,
         )
         if resp.status_code != 200:
@@ -382,25 +431,28 @@ def scrape_direct_rss(session, source_name, rss_url, lookback_hours=36):
             return None
 
         soup = BeautifulSoup(resp.content, "xml")
-        items = soup.find_all("item")
+        items = soup.find_all("item") or soup.find_all("entry")
         prefilled_count = 0
 
         for item in items:
-            pub_str = item.pubDate.get_text(strip=True) if item.pubDate else None
+            pub_tag = item.find("pubDate") or item.find("published") or item.find("updated")
+            pub_str = pub_tag.get_text(strip=True) if pub_tag else None
             art_dt = parse_pub_date(pub_str)
             if art_dt and art_dt < cutoff:
                 continue
 
             title = item.title.get_text(strip=True) if item.title else ""
-            link = item.link.get_text(strip=True) if item.link else ""
+            link_tag = item.find("link")
+            link = ""
+            if link_tag:
+                link = link_tag.get_text(strip=True) or link_tag.get("href", "").strip()
             if not title or not link:
                 continue
 
-            desc_raw = item.description.get_text() if item.description else ""
-            desc_clean = clean_html_text(desc_raw)[:500]
+            desc_tag = item.find("description") or item.find("summary")
+            desc_clean = clean_html_text(desc_tag.get_text())[:500] if desc_tag else ""
 
-            # 优先提取 WordPress / 标准 RSS 的 <content:encoded> 全文
-            content_tag = item.find("content:encoded") or item.find("encoded")
+            content_tag = item.find("content:encoded") or item.find("encoded") or item.find("content")
             rss_body = clean_html_text(content_tag.get_text()) if content_tag else ""
 
             full_content = ""
@@ -430,11 +482,12 @@ def scrape_direct_rss(session, source_name, rss_url, lookback_hours=36):
         return None
 
 
-def scrape_google_rss(session, source_name, query, days="2d"):
+def scrape_google_rss(session, source_name, query, days="2d", lookback_hours=48):
     articles = []
-    print(f"--- [Google RSS] 抓取 {source_name} (过去 {days}) ---")
+    print(f"--- [Google RSS] 抓取 {source_name} (过去 {days} / 硬截断 {lookback_hours}h) ---")
     encoded_q = quote_plus(f"{query} when:{days}")
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-ZA&gl=ZA&ceid=ZA:en"
+    cutoff = datetime.now().astimezone() - timedelta(hours=lookback_hours)
 
     try:
         resp = session.get(
@@ -447,16 +500,23 @@ def scrape_google_rss(session, source_name, query, days="2d"):
             return articles
 
         soup = BeautifulSoup(resp.content, "xml")
-        for item in soup.find_all("item"):
+        items = soup.find_all("item")
+        dropped_old = 0
+
+        for item in items:
+            pub_str = item.pubDate.get_text(strip=True) if item.pubDate else None
+            art_dt = parse_pub_date(pub_str)
+            # 关键修复：Google RSS 的 when:Xd 在复杂查询下常混入数月前旧闻，必须本地硬截断
+            if art_dt and art_dt < cutoff:
+                dropped_old += 1
+                continue
+
             raw_title = item.title.get_text(strip=True) if item.title else ""
             title = raw_title.rsplit(" - ", 1)[0].strip() if " - " in raw_title else raw_title
             link = item.link.get_text(strip=True) if item.link else ""
             if not title or not link:
                 continue
 
-            pub_str = item.pubDate.get_text(strip=True) if item.pubDate else None
-            art_dt = parse_pub_date(pub_str)
-            # Google RSS 的 description 基本是标题+媒体名超链接，清洗后仅作辅助参考
             desc_raw = item.description.get_text() if item.description else ""
             desc_clean = clean_html_text(desc_raw)[:300]
 
@@ -469,7 +529,8 @@ def scrape_google_rss(session, source_name, query, days="2d"):
                 "full_content": "",
                 "fetch_method": "",
             })
-        print(f"✅ {source_name} (Google): {len(articles)} 条")
+
+        print(f"✅ {source_name} (Google): 有效 {len(articles)}/{len(items)} 条 (剔除超期旧闻: {dropped_old} 条)")
     except Exception as e:
         print(f"❌ {source_name} (Google) Error: {e}")
 
@@ -477,22 +538,23 @@ def scrape_google_rss(session, source_name, query, days="2d"):
 
 
 # =====================================================================
-# Google News 真实 URL 解码
+# Google News 真实 URL 解码（仅针对精选后的候选，防止 429 限流）
 # =====================================================================
 def decode_google_urls(articles):
     google_items = [a for a in articles if "news.google.com" in a.get("link", "")]
     if not google_items:
         return 0, 0
 
+    if not HAS_GNEWS_DECODER:
+        print("❌ 严重警告：未安装 googlenewsdecoder，请检查 requirements.txt 是否已提交！")
+        return 0, len(google_items)
+
     print(f"\n🔗 解码 Google News 真实链接，共 {len(google_items)} 条...")
     ok, fail = 0, 0
     for a in google_items:
         raw_url = a["link"]
-        if not HAS_GNEWS_DECODER:
-            fail += 1
-            continue
         try:
-            res = new_decoderv1(raw_url, interval=0.35)
+            res = new_decoderv1(raw_url, interval=0.4)
             if isinstance(res, dict) and res.get("status") and res.get("decoded_url"):
                 a["link"] = res["decoded_url"]
                 ok += 1
@@ -536,9 +598,9 @@ def close_all_thread_fetchers():
         _created_sessions.clear()
 
 
-def extract_text_from_html(html, url):
+def extract_text_from_html(html_text, url):
     text = trafilatura.extract(
-        html,
+        html_text,
         url=url,
         include_comments=False,
         include_tables=False,
@@ -550,7 +612,7 @@ def extract_text_from_html(html, url):
         if is_valid_content(cleaned):
             return cleaned[: config.MAX_CONTENT_CHARS]
 
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html_text, "html.parser")
     for tag in soup(["script", "style", "nav", "header", "footer", "aside", "iframe", "form"]):
         tag.decompose()
     container = soup.find("article") or soup.find("main") or soup.body
@@ -632,7 +694,6 @@ def fetch_single_article(article):
         err_name = type(e).__name__.lower()
         fail_reason = "timeout" if "timeout" in err_name else f"net_{err_name}"
 
-    # 高价值电信文章触发 Jina Reader 兜底（限额防触发速率限制）
     if article.get("relevance_score", 0) >= 3:
         jina_text = fetch_via_jina(article["link"])
         if jina_text:
@@ -708,23 +769,29 @@ def fetch_all_full_contents(articles, max_workers):
 
 
 # =====================================================================
-# 核心编排：先日常增量抓并归档 -> 周/月报直接合并本地历史库
+# 核心编排
 # =====================================================================
 def run_scrape_batch(days_google, lookback_hours, dedup_against_history, today_str, max_fetch):
-    rss_session = make_requests_session()
+    rss_session = make_rss_session()
     raw_articles = []
 
     try:
         for src in SOURCES:
             items = None
-            if src.get("rss") and lookback_hours <= 48:
+            if src.get("rss") and lookback_hours <= 72:
                 items = scrape_direct_rss(
                     rss_session, src["name"], src["rss"], lookback_hours=lookback_hours
                 )
             if not items:
-                reason = "无直连RSS" if not src.get("rss") else ("长周期模式" if lookback_hours > 48 else "Direct RSS 空/失败")
+                reason = "无直连RSS" if not src.get("rss") else ("长周期模式" if lookback_hours > 72 else "Direct RSS 空/失败")
                 print(f"🔄 [{src['name']}] 切换 Google 源 ({reason})...")
-                items = scrape_google_rss(rss_session, src["name"], src["google_query"], days=days_google)
+                items = scrape_google_rss(
+                    rss_session,
+                    src["name"],
+                    src["google_query"],
+                    days=days_google,
+                    lookback_hours=lookback_hours,
+                )
             if items:
                 raw_articles.extend(items)
     finally:
@@ -733,7 +800,7 @@ def run_scrape_batch(days_google, lookback_hours, dedup_against_history, today_s
     if not raw_articles:
         return []
 
-    # 1. 初筛：按原始链接/标题去重 + 计算电信相关性分数
+    # 1. 初去重 + 计算电信相关性分数
     scored, seen_raw_links, seen_raw_titles = [], set(), set()
     for a in raw_articles:
         nu = normalize_url(a["link"])
@@ -745,45 +812,56 @@ def run_scrape_batch(days_google, lookback_hours, dedup_against_history, today_s
         a["relevance_score"] = calc_relevance_score(a)
         scored.append(a)
 
-    # 2. 相关性过滤（抓全文前剔除非电信噪音；若极淡季则保底留 10 条）
+    # 2. 相关性过滤
     relevant = [a for a in scored if a["relevance_score"] >= config.MIN_RELEVANCE_SCORE]
     if len(relevant) < 10 and scored:
-        scored_sorted = sorted(scored, key=lambda x: x["relevance_score"], reverse=True)
-        relevant = scored_sorted[:10]
+        relevant = sorted(scored, key=lambda x: x["relevance_score"], reverse=True)[:10]
 
     print(
         f"\n🎯 抓前预筛选: 原始 {len(raw_articles)} 条 -> 初去重 {len(scored)} 条 "
         f"-> 电信相关 {len(relevant)} 条（省去 {len(scored) - len(relevant)} 次无效抓取）"
     )
 
-    # 3. 仅对高相关文章解码 Google News 链接（提速 + 防限流）
-    decode_google_urls(relevant)
-
-    # 4. 解码后做终极去重（真实 URL + 标题相似度 + 近 N 天历史库去重）
+    # 3. 解码前先做一次历史去重（按直连 URL + 标题）并均衡限量，避免一次性解码上百条触发限流
     hist_urls, hist_titles, hist_count = set(), set(), 0
     if dedup_against_history:
         hist_urls, hist_titles, hist_count = load_history_seen(
             days=config.HISTORY_DAYS, today_str=today_str
         )
 
+    pre_candidates = []
+    skipped_history = 0
+    for a in relevant:
+        nu = normalize_url(a["link"])
+        nt = normalize_title(a["title"])
+        if (nu and nu in hist_urls) or is_duplicate_title(nt, hist_titles):
+            skipped_history += 1
+            continue
+        pre_candidates.append(a)
+
+    decode_cap = max_fetch + 15
+    if len(pre_candidates) > decode_cap:
+        pre_candidates = select_balanced_candidates(pre_candidates, decode_cap)
+
+    # 4. 仅解码精选出的 Google News 链接
+    decode_google_urls(pre_candidates)
+
+    # 5. 解码后做终极 URL + 标题去重
     final_candidates = []
     seen_urls, seen_titles = set(hist_urls), set(hist_titles)
-    skipped_history = 0
-
-    # 按分数降序，同事件优先保留高分/已有 RSS 全文的版本
-    relevant.sort(
+    pre_candidates.sort(
         key=lambda x: (x["relevance_score"], bool(x.get("full_content"))),
         reverse=True,
     )
 
-    for a in relevant:
+    for a in pre_candidates:
         nu = normalize_url(a["link"])
         nt = normalize_title(a["title"])
         if (nu and nu in seen_urls) or is_duplicate_title(nt, seen_titles):
-            if (nu and nu in hist_urls) or is_duplicate_title(nt, hist_titles):
+            if nu and nu in hist_urls:
                 skipped_history += 1
             continue
-        if nu:
+        if nu and "news.google.com" not in nu:
             seen_urls.add(nu)
         if nt:
             seen_titles.add(nt)
@@ -795,26 +873,32 @@ def run_scrape_batch(days_google, lookback_hours, dedup_against_history, today_s
             f"过滤历史旧闻 {skipped_history} 条 -> 待抓全文 {len(final_candidates)} 条"
         )
 
-    # 5. 截断上限后并发抓取全文
     if len(final_candidates) > max_fetch:
-        print(f"✂️ 超过单次抓取上限 ({max_fetch})，按相关性取前 {max_fetch} 条")
-        final_candidates = final_candidates[:max_fetch]
+        final_candidates = select_balanced_candidates(final_candidates, max_fetch)
 
     return fetch_all_full_contents(final_candidates, max_workers=config.SCRAPE_WORKERS)
 
 
 def scrape_all():
     mode = config.REPORT_MODE
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    now = datetime.now()
+    today_str = now.strftime("%Y-%m-%d")
+
+    # 周一自动放宽至 72h，避免南非 B2B 媒体周末停更导致空抓
+    is_monday = now.weekday() == 0
+    daily_lookback = 72 if is_monday else config.MODE_CONFIG["DAILY"]["lookback_hours"]
+    daily_google_days = "3d" if is_monday else "2d"
+
     print(
-        f"🚀 启动爬虫 | 日期: {today_str} | 模式: {mode} | "
+        f"🚀 启动爬虫 | 日期: {today_str} | 模式: {mode} | 日常窗口: {daily_lookback}h | "
         f"数据源: {len(SOURCES)} 个 | curl_cffi={HAS_CURL_CFFI} | gnews_decoder={HAS_GNEWS_DECODER}\n"
     )
+    if not HAS_CURL_CFFI or not HAS_GNEWS_DECODER:
+        print("⚠️ 提示：检测到 curl_cffi 或 googlenewsdecoder 未安装，请确认 requirements.txt 已更新并提交！")
 
-    # 无论 DAILY / WEEKLY / MONTHLY，先执行今日日常增量抓取并归档，避免历史库断档
     daily_articles = run_scrape_batch(
-        days_google="2d",
-        lookback_hours=36,
+        days_google=daily_google_days,
+        lookback_hours=daily_lookback,
         dedup_against_history=True,
         today_str=today_str,
         max_fetch=config.MODE_CONFIG["DAILY"]["max_fulltext_fetch"],
@@ -824,7 +908,6 @@ def scrape_all():
     if daily_articles:
         today_merged = save_today_history(daily_articles, today_str)
     else:
-        # 若同日重复手动触发导致新增为 0，读取当天已存档数据供日报复用
         today_path = os.path.join(config.HISTORY_DIR, f"{today_str}.json")
         if os.path.exists(today_path):
             with open(today_path, "r", encoding="utf-8") as f:
@@ -834,7 +917,7 @@ def scrape_all():
     if mode == "DAILY":
         return daily_articles if daily_articles else today_merged
 
-    # WEEKLY / MONTHLY：优先直接聚合本地历史存档（零额外抓取、高全文率）
+    # WEEKLY / MONTHLY：直接聚合本地历史存档
     history_articles, file_count = load_history_articles(
         days=config.HISTORY_DAYS, today_str=today_str
     )
@@ -843,7 +926,6 @@ def scrape_all():
         f"去重后共 {len(history_articles)} 条"
     )
 
-    # 冷启动兜底：历史归档不足 3 天时，补抓一次 Google RSS 历史窗口
     if file_count < 3:
         print(f"⚠️ 本地历史归档不足 3 份，补充执行 {config.TIME_RANGE} Google 历史抓取...")
         supplement = run_scrape_batch(
@@ -860,7 +942,7 @@ def scrape_all():
                 history_articles.append(a)
                 seen_urls.add(nu)
         history_articles.sort(
-            key=lambda x: (x.get("relevance_score", 0), bool(x.get("full_content"))),
+            key=lambda x: (bool(x.get("full_content")), x.get("relevance_score", 0)),
             reverse=True,
         )
 
