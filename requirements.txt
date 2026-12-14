@@ -1,6 +1,7 @@
-requests
-beautifulsoup4
-lxml
-openai
-trafilatura
-googlenewsdecoder
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.1.0
+trafilatura>=1.8.0
+openai>=1.30.0
+curl_cffi>=0.7.0
+googlenewsdecoder>=0.1.7
