@@ -1,0 +1,92 @@
+[
+  {
+    "source": "TechCentral",
+    "title": "Icasa delays data rollover rules by six months",
+    "link": "https://techcentral.co.za/icasa-delays-data-rollover-rules/289624/",
+    "pub_date": "2026-12-15 07:02",
+    "description": "The regulator has pushed back its new bundle and billing rules while MTN's and Vodacom's court challenges run their course.",
+    "full_content": "Icasa has pushed back by six months the start of its rules forcing mobile operators to roll over unused data, voice and SMS bundles, citing court challenges brought by MTN and Vodacom. The end-user and subscriber service charter amendment regulations, gazetted on 23 January, were due to take effect 12 months after publication. A notice in the Government Gazette on Monday extends that to 18 months, putting the start date at 23 July 2027. In a reasons document published with the notice, the communications regulator said MTN and Vodacom had filed review applications in the high court in Pretoria in July, challenging regulation 8A, the core of the new rules. Deferring the start date until the cases are decided is in the public interest, the regulator said, “as it avoids uncertainty and confusion among licensees, subscribers and end users about their respective rights and obligations”. The delay would also give operators “sufficient time to prepare for implementation” and ensure the public was properly informed of its rights, Icasa said. It “remains committed to the implementation” of the regulations. The deferral covers the regulations as a whole, not just the parts under challenge. Under regulation 8A, bundles valid for more than seven days must roll over automatically, at no cost, at least once when they expire. When a bundle runs out, operators may not allow out-of-bundle use until the customer buys a new bundle or opts into out-of-bundle charges. Customers must be able to tra",
+    "fetch_method": "web_cffi",
+    "relevance_score": 9
+  },
+  {
+    "source": "ITWeb",
+    "title": "Using satellites to connect the middle of nowhere to the rest of the world",
+    "link": "https://www.itweb.co.za/article/using-satellites-to-connect-the-middle-of-nowhere-to-the-rest-of-the-world/RgeVDvPR6JBMKJN3",
+    "pub_date": "2026-12-15 08:37",
+    "description": "LEO satellites can connect communities fibre can't reach, says Dr Sunil Piyarlall, executive for network architecture and modelling at Openserve.",
+    "full_content": "Global connectivity has grown rapidly in the last two decades, from 16% to over 70%, according to the World Bank’s Atlas of Global Development 2026. While these numbers are promising, this means around 2.2 billion people worldwide are still not connected to the internet. The same research shows that basic internet access is lowest in sub-Saharan Africa, where only around one-third of the population is online. For Dr Sunil Piyarlall, executive for Network Architecture and Modelling at Openserve, having access to connectivity is very different from being connected. In South Africa, for example, mobile coverage is around 95%, but that doesn’t mean most South Africans have consistent, reliable connectivity. “If you consider someone trying to study, search for a job or run a small business online, a few hundred megabytes of data is not going to be enough to allow them to do any of these things well,” he says. “These people may have connectivity, but they aren’t connected.” The satellite opportunity To help bridge the divide, Telkom announced on 17 November, during Africa Tech Festival in Cape Town, that Openserve, signing on behalf of the Telkom Group, will integrate Amazon Leo, Amazon’s low Earth orbit satellite network, into solutions for enterprise and eligible public-sector customers, complementing Telkom’s national fibre and mobile network capabilities. BCX and Telkom Business will also bring Amazon Leo into their portfolios. As Telkom Group CEO Serame Taukobong put it, the a",
+    "fetch_method": "web_cffi",
+    "relevance_score": 7
+  },
+  {
+    "source": "TechCentral",
+    "title": "MTN could pay up to R44-billion for Telkom",
+    "link": "https://techcentral.co.za/mtn-telkom-r44-billion-offer/289626/",
+    "pub_date": "2026-12-15 16:00",
+    "description": "The reported price works out to about R86/share, 39% above where Telkom traded before the talks were announced.",
+    "full_content": "MTN is weighing an offer of up to R44-billion for Telkom, Bloomberg News reported, citing people familiar with the matter. That would value its smaller rival at about 39% more than its market value before the two companies confirmed their talks. MTN is starting due diligence on Telkom, according to Bloomberg. No binding offer has been made, and the terms and price could still change, the people said. MTN may consider selling some assets, mostly excluding Telkom’s fibre and mobile businesses, to ease competition concerns. Bloomberg didn’t say which assets. MTN declined to comment to Bloomberg, and Telkom pointed to its earlier statement on the talks. Telkom has 511.1 million shares in issue, according to its interim results. R44-billion for all of them works out to about R86/share. That is 19% above Monday’s close of R72.11. But Telkom’s shares have already climbed on takeover hopes. They closed at R62 on 13 November, the last trading day before MTN and Telkom confirmed the talks. Against that price, R86 is a premium of about 39%. Bloomberg didn’t say whether R44-billion is the value of Telkom’s equity or includes its debt. Telkom’s enterprise value, its market value plus net debt, was roughly R43-billion earlier this month. If the figure includes debt, MTN would be offering little or nothing above Telkom’s current share price. The government owns 40.5% of Telkom, through the department of communications & digital technologies. The Government Employees Pension Fund, managed by",
+    "fetch_method": "web_cffi",
+    "relevance_score": 6
+  },
+  {
+    "source": "ITWeb",
+    "title": "Space needs a ground: Satellite as the next frontier of connectivity infrastructure",
+    "link": "https://www.itweb.co.za/article/space-needs-a-ground-satellite-as-the-next-frontier-of-connectivity-infrastructure/lwrKx73YpGZqmg1o",
+    "pub_date": "2026-12-15 08:35",
+    "description": "Telkom's Amazon Leo agreement signals a shift in how telecoms infrastructure reaches remote South African communities.",
+    "full_content": "Telkom’s agreement with Amazon Leo, signed by Openserve on behalf of the Telkom Group and announced on 17 November during Africa Tech Festival in Cape Town, is about more than adding another connectivity service to the market. For Dr Sunil Piyarlall, executive for Network Architecture and Modelling at Openserve, it signals a shift in how telecommunications infrastructure can be extended and opens up real opportunities for businesses that have traditionally struggled to access reliable, high-speed connectivity. Under the agreement, Telkom becomes an authorised distributor of Amazon Leo’s low Earth orbit (LEO) satellite network in South Africa, and each of the group’s businesses has a clear role. Openserve brings the network, BCX brings integrated solutions for enterprise and eligible public-sector customers, and Telkom Business takes the service to small businesses in rural and remote areas. The infrastructure without the investment Traditionally, extending the network meant rolling out physical infrastructure: laying fibre, building towers and establishing microwave links. The process was costly and time-consuming, especially when the areas you’re trying to connect are remote and hard to reach. “Unfortunately, it is difficult to justify investing in kilometres of infrastructure to connect a small group of customers. The numbers just don’t make sense,” he says. Satellite changes the equation. The investment costs are borne by the satellite operator, in this case Amazon, and te",
+    "fetch_method": "web_cffi",
+    "relevance_score": 7
+  },
+  {
+    "source": "TechCentral",
+    "title": "Giant Joburg data centre faces late challenge from residents",
+    "link": "https://techcentral.co.za/chartwell-data-centre-late-appeals/289643/",
+    "pub_date": "2026-12-15 10:51",
+    "description": "Two Chartwell residents' bodies have asked Gauteng to accept late appeals against the data centre approval.",
+    "full_content": "Two residents’ bodies in Chartwell, north of Johannesburg, have asked the Gauteng department of environment to hear late appeals against the environmental authorisation for a proposed data centre in the area, according to the developer’s town planners. Jon Busser of Urban Dynamics Gauteng said the developer, Maccon Investment Holdings, had received copies of two submissions to the department: one from Chartwell North Estates, dated 11 November, and one from the Chartwell Country Estates Conservancy, dated 17 November. “Both were submitted after the appeal period and included requests for condonation of late submission,” he said. A condonation request asks an authority to accept a filing made after a deadline. Under the National Environmental Management Act, the decision is at the MEC’s discretion. The department told TechCentral it had received “a formal appeal and a request for condonation” on 17 November, the date of the conservancy’s submission. “The request is currently being processed,” it said. It did not mention the 11 November submission or name the appellant, and TechCentral has asked. The department also confirmed that it granted the authorisation to Maccon on 17 September, as TechCentral reported on Monday, citing the developer’s town planners. Under the national appeal regulations, appeals are due within 20 calendar days of the decision being sent to registered interested and affected parties. “According to our records, registered interested and affected parties w",
+    "fetch_method": "web_cffi",
+    "relevance_score": 1
+  },
+  {
+    "source": "ITWeb",
+    "title": "Making remote businesses part of a connected economy",
+    "link": "https://www.itweb.co.za/article/making-remote-businesses-part-of-a-connected-economy/KA3WwqdzNQm7rydZ",
+    "pub_date": "2026-12-15 08:36",
+    "description": "LEO satellites are opening new opportunities for remote businesses, says Kagiso Modise, executive: product house at Openserve.",
+    "full_content": "When many of us think about satellite connectivity, we picture someone standing on the deck of a ship in the middle of the ocean or in a dense jungle in a remote wilderness area, holding a bulky satellite phone to their ear and desperately trying to connect. This image reflects how satellite technology has traditionally been used: as a last resort for people in isolated environments. It has never really been seen as an alternative for everyday, high-speed broadband. Until now. Advances in satellite technology, particularly the emergence of low Earth orbit (LEO) constellations, are transforming what satellite connectivity can deliver and where it can be used. To put the growth of satellite technology in perspective, according to the International Telecommunication Union (ITU), the number of active satellites has increased from about 1 000 in 2014 to 10 000 in 2024. Around 95% of these satellites are LEO satellites. Unlike traditional geostationary (GEO) satellites, which orbit roughly 36 000km above Earth, LEO satellites operate much closer to the planet (below 2 000km). This significantly reduces the distance data has to travel, resulting in lower latency and a more responsive connection. Additionally, advances in satellite manufacturing, re-usable launch vehicles and the deployment of large satellite constellations are improving the economics of delivering these services, making this form of connectivity less expensive. This means satellite connectivity can now be used for a",
+    "fetch_method": "web_cffi",
+    "relevance_score": 4
+  },
+  {
+    "source": "ITWeb",
+    "title": "ICASA defers start of data bundle rules",
+    "link": "https://www.itweb.co.za/article/icasa-defers-start-of-data-bundle-rules/G98YdMLGeo67X2PD",
+    "pub_date": "2026-12-15 13:03",
+    "description": "The authority puts pause on the End-User and Subscriber Services Charter Amendment Regulations commencement, pending the outcome of a legal review application.",
+    "full_content": "The Independent Communications Authority of South Africa (ICASA) has pushed back the start date of its data bundle rollover regulations. ICASA’s updated End-user and Subscriber Service Charter Regulations were set to come into effect in January 2027. The rules, which govern data rollover, bundle depletion, and transfer of minutes and megabytes, became the subject of a legal review process after MTN and Vodacom approached the courts to fight the implementation of regulation 8A, says ICASA. The mobile operators reportedly want the rules to be reviewed, set aside and declared invalid. In the Government Gazette published on Monday, ICASA reveals it has deferred the commencement date of the regulations meant to come into effect 12 months from date (23 January 2026) of publication. The regulations will be initiated in 18 months instead of 12. “The authority has determined that, pending the outcome of the review application, deferring the commencement date of the regulations is in the public interest, as it avoids uncertainty and confusion among licensees, subscribers and end-users about their respective rights and obligations.” ICASA highlights that it considers the commencement date deferment necessary to achieve three purposes, namely allow the pending review application to be finalised; afford licensees sufficient time to prepare for implementation; and ensure that the public is properly informed of its rights under the regulations. “The authority remains committed to the implem",
+    "fetch_method": "web_cffi",
+    "relevance_score": 3
+  },
+  {
+    "source": "ITWeb",
+    "title": "UJ Blockchain innovation school showcases local AI, blockchain solutions",
+    "link": "https://www.itweb.co.za/article/uj-blockchain-innovation-school-showcases-local-ai-blockchain-solutions/lLn14MmQJ5dMJ6Aa",
+    "pub_date": "2026-12-15 11:04",
+    "description": "UJ's BACISS programme showcased 22 student teams building local blockchain, AI and cloud solutions for South African challenges.",
+    "full_content": "The South Africa-Switzerland Bilateral Research Chair in Blockchain Technology, situated at the University of Johannesburg (UJ), has concluded the 2026 edition of its Blockchain, AI and Cloud Innovation Startup School (BACISS), showcasing locally developed technology prototypes aimed at addressing practical challenges in South Africa. The programme brought together over 200 students, with 22 teams competing for R50 000 in prize money across five award categories. Held from 16 to 21 November 2026 at UJ’s Auckland Park Kingsway campus, BACISS offered six days of practical training, collaborative development and entrepreneurship. The annual programme, hosted in November by the Research Chair, drew participants from UJ and other universities. The programme culminated in a Demo Day on 21 November, where teams presented their minimum viable products (MVPs) to a panel of industry judges. The programme was designed to move participants beyond theoretical exposure to emerging technologies, equipping them with practical skills to identify problems, develop technology-driven solutions and explore their potential as entrepreneurial ventures. Prof Nnamdi I Nwulu, holder of the South Africa-Switzerland Bilateral Research Chair in Blockchain Technology at UJ, said: “The core idea behind BACISS is to give young innovators a practical push to start their entrepreneurial journeys. We challenge participants to look at the everyday frustrations they experience as South Africans, whether in suppl",
+    "fetch_method": "web_cffi",
+    "relevance_score": 1
+  },
+  {
+    "source": "ITWeb",
+    "title": "Top ICT tenders: GPW prepares for biometric e-passports",
+    "link": "https://www.itweb.co.za/article/top-ict-tenders-gpw-prepares-for-biometric-e-passports/WnpNgq21D8RMVrGd",
+    "pub_date": "2026-12-15 10:05",
+    "description": "The Government Printing Works is calling for a new production system with embedded security chips.",
+    "full_content": "Despite experiencing intermittent availability, National Treasury’s eTenders Portal delivers a strong showing for the ICT industry this week, with hardware and professional services being in particular demand. Meanwhile, South Africa's plan to introduce biometric e-passports is taking a step forward, with the Government Printing Works (GPW) seeking a new production system capable of manufacturing and personalising “electronic travel documents” embedded with security chips. GPW has issued a tender for the manufacture, supply, installation and commissioning of a new electronic travel document booklet production system, together with five years of support and maintenance. The system is intended to produce electronic machine-readable travel documents (eMRTDs), including passports containing embedded RFID chips and advanced security features. The procurement comes as the Department of Home Affairs advances plans to introduce a new generation of biometric e-passports as part of its broader digital modernisation programme. Speaking earlier this year, Home Affairs Minister Leon Schreiber said the department and GPW were working towards a new e-passport that would contain a secure chip storing the holder's biometric information. According to the minister, the upgraded document would be compatible with electronic border control gates used internationally and strengthen efforts to secure additional visa-free travel arrangements for South Africans. The GPW tender provides a glimpse into ",
+    "fetch_method": "web_cffi",
+    "relevance_score": 1
+  }
+]
