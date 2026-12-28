@@ -1,0 +1,42 @@
+[
+  {
+    "source": "TechCentral",
+    "title": "MTN Nigeria cleared to take over Mafab’s 5G spectrum",
+    "link": "https://techcentral.co.za/mtn-nigeria-spectrum-mafab-5g/289887/",
+    "pub_date": "2026-12-28 09:47",
+    "description": "The ₦754-billion deal double's MTN Nigeria's allocation of prime 5G spectrum for its broadband push.",
+    "full_content": "MTN Nigeria has received final regulatory approval to take over the 2.1GHz and 3.5GHz spectrum held by Mafab Communications, in a deal worth about ₦754-billion. That is roughly US$540-million, or R9.6-billion, at Monday’s exchange rates. An initial 30%, or about ₦226-billion, falls due in 2026 and the balance is payable in instalments in 2027, MTN Group told shareholders on Monday. The approval by the Nigerian Communications Commission (NCC) covers 20MHz in the 2.1GHz band and 100MHz in the 3.5GHz band, the main band for 5G. Both allocations apply in all 36 Nigerian states and the Federal Capital Territory. MTN said its Nigerian unit will now have a contiguous 200MHz block at 3.5GHz. MTN Nigeria and Mafab were the only two winners of Nigeria’s first 5G auction. They beat Airtel Africa to the licences in December 2021. Each paid $273.6-million for 100MHz, according to an NCC statement carried by Nairametrics at the time. The NCC gave the transfer provisional approval on 21 December, saying it would put idle spectrum to productive use, Nigeria’s Technology Times reported. The regulator said it had put safeguards in place, where necessary, against too much spectrum ending up in too few hands. MTN’s announcement doesn’t mention any conditions. Home broadband push MTN said the 3.5GHz spectrum will add 5G capacity and speed up the growth of its home broadband business, where it sells 5G fixed-wireless access alongside fibre. Moving more traffic to 5G will also free up 4G capacity f",
+    "fetch_method": "web_cffi",
+    "relevance_score": 10
+  },
+  {
+    "source": "ITWeb",
+    "title": "MTN Nigeria secures $540m Mafab spectrum deal",
+    "link": "https://www.itweb.co.za/article/mtn-nigeria-secures-540m-mafab-spectrum-deal/8OKdWqDX9YJqbznQ",
+    "pub_date": "2026-12-28 12:53",
+    "description": "The Nigerian Communications Commission has granted final approval for MTN Nigeria to acquire spectrum rights held by Mafab Communications.",
+    "full_content": "The Nigerian Communications Commission (NCC) has granted final approval for MTN Nigeria to acquire spectrum rights held by Mafab Communications in a transaction valued at approximately $540 million (N754 billion). The transfer covers 20MHz of frequency division duplex spectrum in the 2.1GHz band and 100MHz of time division duplex spectrum in the 3.5GHz band. Both allocations cover Nigeria's 36 states and the Federal Capital Territory. The additional frequencies will strengthen MTN Nigeria's network capacity, supporting 3G and 4G broadband services while expanding its 5G network and fixed wireless broadband offering. In a statement, MTN says: \"The total consideration for both spectrum transfers is approximately N754 billion, with an initial payment of 30% of the amount due paid in 2026 and the remaining instalments payable in 2027. \"These spectrum payments have been incorporated into the MTN Group equity free cashflow considerations for FY2026 and will be paid from existing cash and facilities.\" The 2.1GHz spectrum is expected to strengthen capacity for 3G and 4G broadband services, particularly in high-demand areas. The 3.5GHz allocation will expand capacity on MTN's 5G network and support the growth of its home broadband business. The operator plans to use 5G fixed wireless access to complement its fibre-to-the-home offering. MTN says moving more data traffic onto its 5G network would also free up capacity on 4G infrastructure, helping it accommodate growing mobile data dema",
+    "fetch_method": "web_cffi",
+    "relevance_score": 6
+  },
+  {
+    "source": "TechCentral",
+    "title": "South African payload flies 26km high on Indian balloon",
+    "link": "https://techcentral.co.za/mura-space-balloon-south-african-payload/289890/",
+    "pub_date": "2026-12-28 12:35",
+    "description": "Mura Space is pitching high-altitude balloons to African researchers as a cheaper alternative to using satellites.",
+    "full_content": "A scientific payload developed by a Stellenbosch start-up has flown to an altitude of 26km on a balloon launched from India, according to Mura Space, one of the South African companies behind the mission. The payload, called SABL1, is the work of satellite engineering company isiLimela Space Systems and carried sensors from the University of Cape Town (UCT). It flew on 25 December aboard Vista, a super-pressure balloon built by India’s Red Balloon Aerospace, from Guntur in the state of Andhra Pradesh. This type of balloon is sealed and holds its gas at a higher pressure than the surrounding air, which helps it to maintain a steady altitude. At 26km, Vista was in what the industry calls near space: above commercial aircraft and most weather, but below satellites. That is only about a quarter of the way to the Kármán line, the 100km boundary commonly used to mark the start of space. Red Balloon said the payloads were recovered within 12 hours of launch. Its statement on the flight, carried by Indian defence publication Raksha Anirveda, said the mission met its planned parameters within 90 minutes of lift-off but did not say how high the balloon went. SABL1 shared the ride with a satellite-to-drone communications system from Bengaluru start-up Skynetics and experiments built by pupils from six Indian schools. Built for teaching IsiLimela runs courses in which students assemble and program a working model of a satellite. SABL1 began as a teaching platform and was later adapted fo",
+    "fetch_method": "web_cffi",
+    "relevance_score": 1
+  },
+  {
+    "source": "TechCentral",
+    "title": "What the US chip export bill means for the rest of the world",
+    "link": "https://techcentral.co.za/us-chip-export-bill-global-impact/289878/",
+    "pub_date": "2026-12-28 07:53",
+    "description": "A US bill targeting China's AI ambitions will affect chips shipped to South African data centres.",
+    "full_content": "A US bill that will bar China from buying the most powerful AI chips, require anti-smuggling checks on those shipped elsewhere and extend Washington’s reach over equipment made in allied countries is set to become law within days. US president Donald Trump said on Sunday he would neither sign nor block the Export Controls Modernization Act, reversing his position of three days earlier that he would sign it. He has until 1 January to veto it; if he doesn’t, it becomes law without his signature. “I will allow this misguided legislation to move forward, but will not sign it, because it is so bad and dangerous for our country, and its national security,” Trump wrote on his Truth Social network. The House of Representatives passed the bill 331-0 on 21 December, after the Senate approved it without objection. Support grew amid the Nvidia smuggling scandal. What it contains The text of the bill splits data centre chips into two classes. Licences to send the most powerful, including Nvidia’s advanced Blackwell chips, to China must be refused. Less powerful chips, such as Nvidia’s H200, need a licence, and Congress must be given the details at least 15 days before one is approved. Shipments of any such chip to China may not exceed half the number shipped to US customers. The immediate cost to Nvidia may be small: it said in August that its revenue from chip sales to Chinese data centres was near zero. The bill also closes off the cloud. Within 60 days of it becoming law, the commerce ",
+    "fetch_method": "web_cffi",
+    "relevance_score": 1
+  }
+]
